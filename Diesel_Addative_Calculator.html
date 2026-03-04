@@ -1,0 +1,244 @@
+<!doctype html>
+<html>
+<head>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diesel Additive Calculator</title>
+
+<style>
+
+body{
+font-family:system-ui;
+background:#111;
+color:white;
+margin:0;
+padding:10px;
+}
+
+h1{
+font-size:20px;
+margin-bottom:10px;
+}
+
+.tabs{
+display:flex;
+gap:5px;
+margin-bottom:10px;
+}
+
+.tabBtn{
+flex:1;
+padding:10px;
+background:#222;
+border:none;
+color:white;
+border-radius:8px;
+}
+
+.active{
+background:#3d6cff;
+}
+
+.card{
+background:#1b1b1b;
+padding:12px;
+border-radius:10px;
+}
+
+label{
+font-size:13px;
+display:block;
+margin-top:10px;
+}
+
+input,select,button{
+width:100%;
+padding:10px;
+border-radius:8px;
+border:none;
+font-size:16px;
+margin-top:4px;
+}
+
+button{
+background:#3d6cff;
+color:white;
+margin-top:10px;
+}
+
+.result{
+background:#0f2b17;
+padding:10px;
+border-radius:8px;
+margin-top:10px;
+font-weight:bold;
+}
+
+.hidden{
+display:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>Diesel Additive Calculator</h1>
+
+<div class="tabs">
+<button class="tabBtn active" onclick="showTab('calc')">Calculator</button>
+<button class="tabBtn" onclick="showTab('additive')">Additives</button>
+</div>
+
+<!-- CALCULATOR TAB -->
+
+<div id="calcTab" class="card">
+
+<label>Diesel Gallons</label>
+<input id="gallons" placeholder="e.g. 20">
+
+<label>Select Additive</label>
+<select id="additiveSelect"></select>
+
+<button onclick="calculate()">Calculate</button>
+
+<div id="result" class="result"></div>
+
+</div>
+
+<!-- ADDITIVE BUILDER TAB -->
+
+<div id="additiveTab" class="card hidden">
+
+<label>Additive Name</label>
+<input id="name" placeholder="Diesel Kleen">
+
+<label>Ratio: Gallons Treated</label>
+<input id="gallonRatio" placeholder="3">
+
+<label>Ratio: Ounces Used</label>
+<input id="ozRatio" placeholder="1">
+
+<button onclick="saveAdditive()">Save Additive</button>
+
+</div>
+
+<script>
+
+let additives=[]
+
+function loadAdditives(){
+
+let stored=localStorage.getItem("additives")
+
+if(stored){
+
+additives=JSON.parse(stored)
+
+}else{
+
+additives=[
+{name:"Diesel Kleen",gallons:3,oz:1}
+]
+
+}
+
+populateDropdown()
+
+}
+
+function populateDropdown(){
+
+let select=document.getElementById("additiveSelect")
+
+select.innerHTML=""
+
+additives.forEach((a,i)=>{
+
+let opt=document.createElement("option")
+
+opt.value=i
+
+opt.text=a.name+" (1oz/"+a.gallons+"gal)"
+
+select.appendChild(opt)
+
+})
+
+}
+
+function saveAdditive(){
+
+let name=document.getElementById("name").value
+
+let gallons=parseFloat(document.getElementById("gallonRatio").value)
+
+let oz=parseFloat(document.getElementById("ozRatio").value)
+
+if(!name||!gallons||!oz){
+
+alert("Enter all fields")
+
+return
+
+}
+
+additives.push({name:name,gallons:gallons,oz:oz})
+
+localStorage.setItem("additives",JSON.stringify(additives))
+
+populateDropdown()
+
+alert("Additive saved")
+
+}
+
+function calculate(){
+
+let gallons=parseFloat(document.getElementById("gallons").value)
+
+let idx=document.getElementById("additiveSelect").value
+
+let a=additives[idx]
+
+let ozNeeded=(gallons/a.gallons)*a.oz
+
+let ml=ozNeeded*29.5735
+
+document.getElementById("result").innerHTML=
+
+ozNeeded.toFixed(2)+" oz additive<br>"+
+
+ml.toFixed(0)+" mL"
+
+}
+
+function showTab(tab){
+
+document.getElementById("calcTab").classList.add("hidden")
+document.getElementById("additiveTab").classList.add("hidden")
+
+document.querySelectorAll(".tabBtn").forEach(b=>b.classList.remove("active"))
+
+if(tab==="calc"){
+
+document.getElementById("calcTab").classList.remove("hidden")
+document.querySelectorAll(".tabBtn")[0].classList.add("active")
+
+}
+
+if(tab==="additive"){
+
+document.getElementById("additiveTab").classList.remove("hidden")
+document.querySelectorAll(".tabBtn")[1].classList.add("active")
+
+}
+
+}
+
+loadAdditives()
+
+</script>
+
+</body>
+</html>
